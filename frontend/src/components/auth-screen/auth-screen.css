@@ -20,9 +20,10 @@
 
 .auth h1 {
   margin: 0;
+  font-family: "Gagalin", "Oswald", "Segoe UI", Arial, sans-serif;
   font-size: 2.6rem;
   line-height: 1;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .auth__lead {
@@ -71,31 +72,10 @@
   line-height: 1.4;
 }
 
-.auth button {
+.auth .btn {
   margin-top: 0.5rem;
-  border: 0;
-  border-radius: 0;
   padding: 0.95rem 1rem;
-  background: var(--yellow);
-  color: #111111;
-  font: inherit;
   font-size: 1rem;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.auth button:hover:not(:disabled) {
-  background: #ffd84a;
-}
-
-.auth button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-.auth button:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
 }
 
 .auth__note {
@@ -184,8 +164,7 @@
   margin: 0;
   text-align: center;
   color: #fff;
-  font-size: 5rem;
-  font-weight: 400;
+  font-size: 3.5rem;
   line-height: 1.05;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
 }

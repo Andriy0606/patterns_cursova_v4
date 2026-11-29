@@ -16,6 +16,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Gagalin";
+  src: url("../assets/fonts/gagalin.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -24,13 +32,127 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: "Segoe UI", Arial, sans-serif;
-  background:
-    linear-gradient(#f5c400, #f5c400) left / 12px 100% no-repeat,
-    var(--black);
+  background: var(--black);
   color: var(--ink);
 }
 
 
 h1{
   font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+}
+
+.rails--left::before,
+.rails--both::before,
+.rails--both::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background: var(--yellow);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.rails--left::before,
+.rails--both::before {
+  left: 0;
+}
+
+.rails--both::after {
+  right: 0;
+}
+
+@media (max-width: 600px) {
+  .rails--left::before,
+  .rails--both::before,
+  .rails--both::after {
+    content: none;
+  }
+}
+
+.card {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  padding: 1.35rem 1.2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: #161616;
+}
+
+.card__photo {
+  flex: 0 0 40%;
+  align-self: flex-start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.35rem;
+  background: #222;
+}
+
+.card__photo:not(:has(img)) {
+  border: 1px dashed #3a3a3a;
+}
+
+.card__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0.45rem;
+  padding: 0.75rem 1rem;
+  background: var(--yellow);
+  color: #111111;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: #ffd84a;
+}
+
+.btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  border-color: var(--yellow);
+  color: var(--yellow);
+  background: transparent;
+}
+
+.session-loading {
+  margin: 2rem;
+  color: var(--muted);
 }

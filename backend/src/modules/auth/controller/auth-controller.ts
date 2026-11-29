@@ -4,7 +4,8 @@ import {
   InvalidCredentials,
 } from "../repository/auth-repository.js";
 import type { LoginBody, RegisterBody } from "../schema/auth-schema.js";
-import { loginAccount, registerAccount } from "../service/auth-service.js";
+import { accountById, loginAccount, registerAccount } from "../service/auth-service.js";
+import { clearUserCookie, readUserId, setUserCookie } from "../user-cookie.js";
 
 export async function register(
   request: FastifyRequest<{ Body: RegisterBody }>,
@@ -28,6 +29,7 @@ export async function login(
 ): Promise<void> {
   try {
     const account = await loginAccount(request.body);
+    setUserCookie(reply, account.id);
     await reply.code(200).send(account);
   } catch (error) {
     if (error instanceof InvalidCredentials) {
@@ -36,4 +38,32 @@ export async function login(
     }
     throw error;
   }
+}
+
+export async function current(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
+  const id = readUserId(request);
+  if (id === null) {
+    await reply.code(401).send({ message: "Потрібно увійти" });
+    return;
+  }
+
+  const account = await accountById(id);
+  if (!account) {
+    clearUserCookie(reply);
+    await reply.code(401).send({ message: "Потрібно увійти" });
+    return;
+  }
+
+  await reply.send(account);
+}
+
+export async function logout(
+  _request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> {
+  clearUserCookie(reply);
+  await reply.code(204).send();
 }

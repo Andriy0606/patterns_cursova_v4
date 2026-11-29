@@ -18,7 +18,7 @@ export default function RegisterPage() {
     const gender = String(form.get("gender") ?? "");
 
     try {
-      const response = await fetch("/register", {
+      const response = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -56,6 +56,7 @@ export default function RegisterPage() {
 
   return (
     <AuthScreen
+      className="rails--left"
       title="Реєстрація"
       lead="Розкажи про себе — ми підберемо тренування під тебе"
       imageSrc={signInImage}
@@ -110,7 +111,7 @@ export default function RegisterPage() {
           />
         </label>
         {error ? <p className="auth__error">{error}</p> : null}
-        <button type="submit" disabled={pending}>
+        <button className="btn" type="submit" disabled={pending}>
           {pending ? "Реєстрація…" : "Зареєструватися"}
         </button>
         <p className="auth__note">

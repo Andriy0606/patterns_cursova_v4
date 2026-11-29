@@ -23,7 +23,7 @@ export default function ChangePasswordPage() {
           Повторіть пароль
           <input type="password" name="passwordConfirm" autoComplete="new-password" />
         </label>
-        <button type="submit">Змінити пароль</button>
+        <button className="btn" type="submit">Змінити пароль</button>
         <p className="auth__note">
           <Link to="/">Повернутися до входу</Link>
         </p>

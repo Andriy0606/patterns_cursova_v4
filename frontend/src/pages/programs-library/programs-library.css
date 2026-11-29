@@ -1,0 +1,117 @@
+.programs-library {
+  min-height: 100vh;
+  padding: 20px 50px;
+  margin: 0 auto;
+}
+
+.programs-library__back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.programs-library__back:hover {
+  color: var(--yellow);
+}
+
+.programs-library h1 {
+  margin: 0;
+  font-family: "Gagalin", "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.programs-library__lead {
+  margin: 0.85rem 0 0;
+  max-width: 36rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.programs-library__groups {
+  margin-top: 1.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.programs-library__group-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.programs-library__group {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.55rem 0.35rem;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.programs-library__group:hover {
+  color: var(--ink);
+}
+
+.programs-library__group.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--yellow);
+}
+
+.programs-library__programs {
+  margin-top: 1.5rem;
+}
+
+.programs-library__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.programs-library__empty {
+  margin: 0;
+  padding: 1.1rem 0;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 1050px) {
+  .programs-library__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .programs-library {
+    padding: 1.25rem 1.1rem 2.5rem;
+  }
+
+  .programs-library h1 {
+    font-size: 1.85rem;
+  }
+
+  .programs-library__group-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  .programs-library__group {
+    white-space: nowrap;
+  }
+
+  .programs-library__grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,10 +1,18 @@
-import { type FormEvent } from "react";
+import { type FormEvent, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthScreen from "../../components/auth-screen/AuthScreen.tsx";
 import { apiErrorMessage } from "../../lib/api-error-message.ts";
+import { useSession } from "../../lib/session.tsx";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { user, loading, refresh } = useSession();
+
+  useEffect(() => {
+    if (!loading && user) {
+      navigate("/home", { replace: true });
+    }
+  }, [loading, navigate, user]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -12,7 +20,7 @@ export default function LoginPage() {
     const form = new FormData(event.currentTarget);
 
     try {
-      const response = await fetch("/login", {
+      const response = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -22,6 +30,7 @@ export default function LoginPage() {
       });
 
       if (response.ok) {
+        await refresh();
         navigate("/home");
         return;
       }
@@ -37,6 +46,7 @@ export default function LoginPage() {
 
   return (
     <AuthScreen
+      className="rails--left"
       title="Увійти"
       lead="Введіть пошту і пароль свого акаунта щоб продовжити тренування"
     >
@@ -55,7 +65,7 @@ export default function LoginPage() {
             required
           />
         </label>
-        <button type="submit">Увійти</button>
+        <button className="btn" type="submit">Увійти</button>
         <p className="auth__note">
           Немає акаунта? <Link to="/register">Зареєструватися</Link>
         </p>

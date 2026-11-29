@@ -1,0 +1,32 @@
+import { Link } from "react-router-dom";
+import "./program-card.css";
+
+type ProgramCardProps = {
+  id: number;
+  name: string;
+  image: string | null;
+  onSelect?: () => void;
+};
+
+export default function ProgramCard({ id, name, image, onSelect }: ProgramCardProps) {
+  return (
+    <article className="card program-card">
+      <div className="card__photo">
+        {image ? <img src={image} alt="" /> : null}
+      </div>
+      <div className="card__body">
+        <h3 className="program-card__name">
+          <Link to={`/programs/${id}`}>{name}</Link>
+        </h3>
+        <div className="program-card__actions">
+          <Link className="btn btn--ghost" to={`/programs/${id}`}>
+            Деталі
+          </Link>
+          <button type="button" className="btn" onClick={onSelect}>
+            Обрати
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}

@@ -43,3 +43,18 @@ export type LoginBody = {
   email: string;
   password: string;
 };
+
+export const sessionSchema = {
+  response: {
+    200: {
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "name", "role"],
+      properties: {
+        id: { type: "integer" },
+        name: { type: "string" },
+        role: { type: "string" },
+      },
+    },
+  },
+} as const;

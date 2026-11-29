@@ -2,7 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { checkDatabase, databaseConfigured } from "../db/connection.js";
 
 export function registerHealthRoute(app: FastifyInstance): void {
-  app.get("/health", async () => {
+  app.get("/api/health", async () => {
     if (!databaseConfigured()) {
       return { ok: true, database: "not_configured" };
     }

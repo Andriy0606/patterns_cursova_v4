@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import type { LoginBody, RegisterBody } from "../schema/auth-schema.js";
 import {
   findUserByEmail,
+  findUserById,
   insertUserWithProfile,
   InvalidCredentials,
 } from "../repository/auth-repository.js";
@@ -36,5 +37,15 @@ export async function loginAccount(
     throw new InvalidCredentials();
   }
 
+  return { id: user.id, name: user.name, role: user.role };
+}
+
+export async function accountById(
+  id: number,
+): Promise<{ id: number; name: string; role: string } | null> {
+  const user = await findUserById(id);
+  if (!user) {
+    return null;
+  }
   return { id: user.id, name: user.name, role: user.role };
 }

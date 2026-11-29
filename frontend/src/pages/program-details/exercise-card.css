@@ -1,0 +1,125 @@
+.exercise-card .card__body {
+  gap: 0.5rem;
+}
+
+.exercise-card__meta {
+  margin: 0;
+  color: var(--yellow);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.exercise-card__name {
+  margin: 0;
+  font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.exercise-card__facts {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.15rem 0 0;
+}
+
+.exercise-card__facts div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.exercise-card__facts dt {
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.exercise-card__facts dt::after {
+  content: "·";
+  margin-left: 0.35rem;
+}
+
+.exercise-card__facts dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+@media (min-width: 601px) and (max-width: 790px) {
+  .exercise-card__meta {
+    font-size: 0.5rem;
+  }
+
+  .exercise-card__name {
+    font-size: 0.78rem;
+  }
+
+  .exercise-card__facts dt {
+    font-size: 0.52rem;
+  }
+
+  .exercise-card__facts dd {
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .exercise-card__meta {
+    font-size: 0.55rem;
+  }
+
+  .exercise-card__name {
+    font-size: 0.85rem;
+  }
+
+  .exercise-card__facts dt {
+    font-size: 0.5rem;
+  }
+
+  .exercise-card__facts dd {
+    font-size: 0.67rem;
+  }
+}
+
+@media (min-width: 1381px) {
+  .exercise-card__meta {
+    font-size: 0.8rem;
+  }
+
+  .exercise-card__name {
+    font-size: 1.2rem;
+  }
+
+  .exercise-card__facts dt {
+    font-size: 0.75rem;
+  }
+
+  .exercise-card__facts dd {
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 1600px) {
+  .exercise-card__meta {
+    font-size: 0.95rem;
+  }
+
+  .exercise-card__name {
+    font-size: 1.40rem;
+  }
+
+  .exercise-card__facts dt {
+    font-size: 0.87rem;
+  }
+
+  .exercise-card__facts dd {
+    font-size: 1.1rem;
+  }
+}

@@ -1,0 +1,30 @@
+.programs-stub {
+  min-height: 100vh;
+  padding: 2rem 1.5rem;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.programs-stub h1 {
+  margin: 0;
+  font-size: 2.2rem;
+  line-height: 1.05;
+}
+
+.programs-stub p {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.programs-stub a {
+  display: inline-block;
+  margin-top: 1.5rem;
+  color: var(--yellow);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.programs-stub a:hover {
+  text-decoration: underline;
+}

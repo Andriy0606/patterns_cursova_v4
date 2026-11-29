@@ -1,0 +1,34 @@
+.program-card .card__body {
+  gap: 1.25rem;
+}
+
+.program-card__name {
+  margin: 0;
+  font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.program-card__name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.program-card__name a:hover {
+  color: var(--yellow);
+}
+
+.program-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+@media (min-width: 601px) and (max-width: 840px) {
+  .program-card .btn {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.7rem;
+  }
+}
+

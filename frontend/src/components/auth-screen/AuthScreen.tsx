@@ -6,6 +6,7 @@ type AuthScreenProps = {
   lead: string;
   imageSrc?: string;
   imageCaption?: string;
+  className?: string;
   children: ReactNode;
 };
 
@@ -14,10 +15,19 @@ export default function AuthScreen({
   lead,
   imageSrc,
   imageCaption,
+  className = "",
   children,
 }: AuthScreenProps) {
+  const rootClassName = [
+    "auth",
+    imageSrc ? "auth--with-photo" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <main className={imageSrc ? "auth auth--with-photo" : "auth"}>
+    <main className={rootClassName}>
       <section className="auth__panel">
         <p className="auth__mark">TrainYourself</p>
         <h1>{title}</h1>

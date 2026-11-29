@@ -32,6 +32,18 @@ export type UserRow = {
   role: string;
 };
 
+export async function findUserById(
+  id: number,
+): Promise<{ id: number; name: string; role: string } | null> {
+  const result = await getPool().query<{ id: number; name: string; role: string }>(
+    `select id, name, role
+     from users
+     where id = $1`,
+    [id],
+  );
+  return result.rows[0] ?? null;
+}
+
 export async function findUserByEmail(email: string): Promise<UserRow | null> {
   const result = await getPool().query<UserRow>(
     `select id, name, email, password, role
