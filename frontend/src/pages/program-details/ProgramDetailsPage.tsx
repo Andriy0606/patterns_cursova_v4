@@ -1,7 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import AppHeader from "../../components/app-header/AppHeader.tsx";
 import ExerciseCard from "./ExerciseCard.tsx";
 import "./program-details.css";
+
+const WORKOUT_TYPE_LABEL: Record<string, string> = {
+  strength: "Силове",
+  cardio: "Кардіо",
+  yoga: "Йога",
+};
 
 type ProgramExercise = {
   id: number;
@@ -10,7 +17,9 @@ type ProgramExercise = {
   difficulty: string;
   equipment: string[];
   image: string | null;
-  repetitions: number;
+  repetitions: number | null;
+  duration: number | null;
+  load: number | null;
 };
 
 type ProgramWorkout = {
@@ -24,11 +33,6 @@ type ProgramDetails = {
   name: string;
   individual: boolean;
   workouts: ProgramWorkout[];
-};
-
-type FlatExercise = ProgramExercise & {
-  day: number;
-  type: string;
 };
 
 export default function ProgramDetailsPage() {
@@ -82,23 +86,18 @@ export default function ProgramDetailsPage() {
     };
   }, [id]);
 
-  const exercises = useMemo((): FlatExercise[] => {
-    if (!program) {
-      return [];
-    }
-    return program.workouts.flatMap((workout) =>
-      workout.exercises.map((exercise) => ({
-        ...exercise,
-        day: workout.day,
-        type: workout.type,
-      })),
-    );
-  }, [program]);
+  const days = program
+    ? [...program.workouts].sort((left, right) => left.day - right.day)
+    : [];
 
   return (
     <main className="program-details rails--both">
-      <Link className="program-details__back" to="/programs/library">
-        ← До бібліотеки
+      <AppHeader />
+      <Link
+        className="program-details__back"
+        to={program?.individual ? "/home" : "/programs/library"}
+      >
+        {program?.individual ? "← На головну" : "← До бібліотеки"}
       </Link>
 
       {loading ? (
@@ -109,26 +108,37 @@ export default function ProgramDetailsPage() {
         <>
           <h1>{program.name}</h1>
           <p className="program-details__lead">
-            Усі вправи програми в одному списку. У картці — день, тип і повні
-            дані вправи.
+            Вправи зібрані по днях програми.
           </p>
 
-          {exercises.length > 0 ? (
-            <div className="program-details__grid">
-              {exercises.map((exercise) => (
-                <ExerciseCard
-                  key={`${exercise.day}-${exercise.id}-${exercise.repetitions}`}
-                  name={exercise.name}
-                  day={exercise.day}
-                  type={exercise.type}
-                  repetitions={exercise.repetitions}
-                  muscles={exercise.muscles}
-                  difficulty={exercise.difficulty}
-                  equipment={exercise.equipment}
-                  image={exercise.image}
-                />
-              ))}
-            </div>
+          {days.length > 0 ? (
+            days.map((workout) => (
+              <section key={workout.day} className="program-details__day">
+                <h2>День {workout.day}</h2>
+                <p className="program-details__day-type">
+                  {WORKOUT_TYPE_LABEL[workout.type] ?? workout.type}
+                </p>
+                {workout.exercises.length > 0 ? (
+                  <div className="program-details__grid">
+                    {workout.exercises.map((exercise) => (
+                      <ExerciseCard
+                        key={`${workout.day}-${exercise.id}`}
+                        name={exercise.name}
+                        repetitions={exercise.repetitions}
+                        duration={exercise.duration}
+                        load={exercise.load}
+                        muscles={exercise.muscles}
+                        difficulty={exercise.difficulty}
+                        equipment={exercise.equipment}
+                        image={exercise.image}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="program-details__status">У цьому дні ще немає вправ.</p>
+                )}
+              </section>
+            ))
           ) : (
             <p className="program-details__status">У програмі ще немає вправ.</p>
           )}

@@ -75,6 +75,10 @@
   margin-top: 1.5rem;
 }
 
+.modal__actions:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
 .modal__btn {
   width: 100%;
   min-height: 2.85rem;

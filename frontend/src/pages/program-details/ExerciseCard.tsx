@@ -2,9 +2,9 @@ import "./exercise-card.css";
 
 type ExerciseCardProps = {
   name: string;
-  day: number;
-  type: string;
-  repetitions: number;
+  repetitions: number | null;
+  duration: number | null;
+  load: number | null;
   muscles: string[];
   difficulty: string;
   equipment: string[];
@@ -13,9 +13,9 @@ type ExerciseCardProps = {
 
 export default function ExerciseCard({
   name,
-  day,
-  type,
   repetitions,
+  duration,
+  load,
   muscles,
   difficulty,
   equipment,
@@ -28,7 +28,11 @@ export default function ExerciseCard({
       </div>
       <div className="card__body">
         <p className="exercise-card__meta">
-          День {day} · {type} · {repetitions} повт.
+          {duration !== null
+            ? `${duration} с`
+            : load !== null
+              ? `${repetitions} повт. · ${load} кг`
+              : `${repetitions} повт.`}
         </p>
         <h3 className="exercise-card__name">{name}</h3>
         <dl className="exercise-card__facts">

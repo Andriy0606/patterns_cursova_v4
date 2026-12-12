@@ -1,32 +1,181 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import AppHeader from "../../components/app-header/AppHeader.tsx";
 import Modal from "../../components/modal/Modal.tsx";
-import { useSession } from "../../lib/session.tsx";
+import SessionCalendar, { type CalendarSession } from "./session-calendar/SessionCalendar.tsx";
 import "./home.css";
 
-export default function HomePage() {
-  const navigate = useNavigate();
-  const { user, logout } = useSession();
-  // Поки бекенд програм не готовий — вважаємо, що програм ще немає.
-  const hasPrograms = false;
-  const [noProgramOpen, setNoProgramOpen] = useState(!hasPrograms);
+function todayIso(): string {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
-  async function handleLogout() {
-    await logout();
-    navigate("/");
+type MyProgram = {
+  id: number;
+  name: string;
+  group: string;
+  image: string | null;
+  individual: boolean;
+};
+
+export default function HomePage() {
+  const [programs, setPrograms] = useState<MyProgram[] | null>(null);
+  const [programsError, setProgramsError] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<CalendarSession[] | null>(null);
+  const [sessionsError, setSessionsError] = useState<string | null>(null);
+  const [noProgramOpen, setNoProgramOpen] = useState(false);
+  const [removingId, setRemovingId] = useState<number | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [busyAction, setBusyAction] = useState<"start" | "finish" | "record" | null>(null);
+  const [actionError, setActionError] = useState<{ id: number; message: string } | null>(null);
+  const [confirmProgram, setConfirmProgram] = useState<MyProgram | null>(null);
+  const [removeError, setRemoveError] = useState<string | null>(null);
+  const [reminderDismissed, setReminderDismissed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPrograms() {
+      try {
+        const [programsResponse, sessionsResponse] = await Promise.all([
+          fetch("/api/programs/mine"),
+          fetch("/api/sessions"),
+        ]);
+        if (!programsResponse.ok) {
+          throw new Error("Не вдалося завантажити програми");
+        }
+        const data = (await programsResponse.json()) as MyProgram[];
+        if (cancelled) {
+          return;
+        }
+        setPrograms(data);
+        if (data.length === 0) {
+          setNoProgramOpen(true);
+        }
+        if (sessionsResponse.ok) {
+          setSessions((await sessionsResponse.json()) as CalendarSession[]);
+        } else if (!cancelled) {
+          setSessionsError("Не вдалося завантажити заняття");
+        }
+      } catch {
+        if (!cancelled) {
+          setProgramsError("Не вдалося завантажити програми");
+          setSessionsError("Не вдалося завантажити заняття");
+        }
+      }
+    }
+
+    void loadPrograms();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  async function changeSession(session: CalendarSession, action: "start" | "finish") {
+    setActionError(null);
+    setBusyId(session.id);
+    setBusyAction(action);
+    try {
+      const response = await fetch(`/api/sessions/${session.id}/${action}`, { method: "POST" });
+      if (response.ok) {
+        const updated = (await response.json()) as CalendarSession;
+        setSessions((current) =>
+          current?.map((item) => (item.id === updated.id ? updated : item)) ?? current,
+        );
+        return;
+      }
+      const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+      setActionError({
+        id: session.id,
+        message:
+          payload?.message ??
+          (action === "start" ? "Не вдалося почати заняття" : "Не вдалося завершити заняття"),
+      });
+    } catch {
+      setActionError({
+        id: session.id,
+        message: "Немає зв'язку з сервером. Перевірте, що бекенд запущений.",
+      });
+    } finally {
+      setBusyId(null);
+      setBusyAction(null);
+    }
   }
+
+  async function recordLoad(session: CalendarSession, exerciseId: number, load: number) {
+    setActionError(null);
+    setBusyId(session.id);
+    setBusyAction("record");
+    try {
+      const response = await fetch(`/api/sessions/${session.id}/record`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ exerciseId, load }),
+      });
+      if (response.ok) {
+        const updated = (await response.json()) as CalendarSession;
+        setSessions((current) =>
+          current?.map((item) => (item.id === updated.id ? updated : item)) ?? current,
+        );
+        return true;
+      }
+      const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+      setActionError({
+        id: session.id,
+        message: payload?.message ?? "Не вдалося записати вагу",
+      });
+      return false;
+    } catch {
+      setActionError({
+        id: session.id,
+        message: "Немає зв'язку з сервером. Перевірте, що бекенд запущений.",
+      });
+      return false;
+    } finally {
+      setBusyId(null);
+      setBusyAction(null);
+    }
+  }
+
+  function askRemove(program: MyProgram) {
+    setRemoveError(null);
+    if (program.individual) {
+      setConfirmProgram(program);
+      return;
+    }
+    void removeProgram(program);
+  }
+
+  async function removeProgram(program: MyProgram) {
+    setRemoveError(null);
+    setRemovingId(program.id);
+    try {
+      const response = await fetch(`/api/programs/${program.id}`, { method: "DELETE" });
+      if (response.status === 204) {
+        setPrograms((current) => current?.filter((item) => item.id !== program.id) ?? current);
+        setSessions((current) => current?.filter((item) => item.programId !== program.id) ?? current);
+        setConfirmProgram(null);
+        return;
+      }
+      const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+      setRemoveError(payload?.message ?? "Не вдалося прибрати програму");
+    } catch {
+      setRemoveError("Немає зв'язку з сервером. Перевірте, що бекенд запущений.");
+    } finally {
+      setRemovingId(null);
+    }
+  }
+
+  const today = todayIso();
+  const todaySessions =
+    sessions?.filter((session) => session.date === today && session.state !== "completed") ?? [];
 
   return (
     <main className="home">
-      <header className="home__top">
-        <p className="home__mark">TrainYourself</p>
-        <div className="home__account">
-          <p className="home__user">{user?.name}</p>
-          <button className="home__logout" type="button" onClick={handleLogout}>
-            Вийти
-          </button>
-        </div>
-      </header>
+      <AppHeader />
 
       <h1>Твій простір</h1>
       <p className="home__lead">
@@ -36,16 +185,55 @@ export default function HomePage() {
 
       <section className="home__section">
         <h2>Найближчі заняття</h2>
-        <p className="home__hint">Заплановані тренування на найближчі дні.</p>
-        <p className="home__empty">Поки немає запланованих занять.</p>
+        <p className="home__hint">Заплановані тренування на найближчі чотири тижні.</p>
+        {sessionsError ? <p className="home__empty">{sessionsError}</p> : null}
+        {sessions === null && !sessionsError ? (
+          <p className="home__empty">Завантаження…</p>
+        ) : null}
+        {sessions ? (
+          <SessionCalendar
+            sessions={sessions}
+            busyId={busyId}
+            busyAction={busyAction}
+            actionError={actionError}
+            onStart={(session) => void changeSession(session, "start")}
+            onFinish={(session) => void changeSession(session, "finish")}
+            onRecord={recordLoad}
+          />
+        ) : null}
       </section>
 
       <section className="home__section">
         <h2>Мої програми</h2>
         <p className="home__hint">Індивідуальні та обрані з бібліотеки.</p>
-        {hasPrograms ? null : (
+        {programsError ? <p className="home__empty">{programsError}</p> : null}
+        {programs === null && !programsError ? (
+          <p className="home__empty">Завантаження…</p>
+        ) : null}
+        {programs && programs.length === 0 ? (
           <p className="home__empty">Програм ще немає.</p>
-        )}
+        ) : null}
+        {removeError ? <p className="home__empty">{removeError}</p> : null}
+        {programs && programs.length > 0 ? (
+          <ul className="home__programs">
+            {programs.map((program) => (
+              <li key={program.id}>
+                <div className="home__program">
+                  <Link to={`/programs/${program.id}`}>{program.name}</Link>
+                  <span>{program.group}</span>
+                </div>
+                <button
+                  type="button"
+                  className="home__program-remove"
+                  disabled={removingId === program.id}
+                  onClick={() => askRemove(program)}
+                >
+                  {program.individual ? "Видалити" : "Прибрати"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
 
       <section className="home__section">
@@ -70,6 +258,52 @@ export default function HomePage() {
           </li>
         </ul>
       </section>
+
+      <Modal
+        open={confirmProgram !== null}
+        onClose={() => {
+          if (removingId === null) {
+            setConfirmProgram(null);
+          }
+        }}
+        title="Видалити програму"
+        primaryAction={{
+          label: removingId !== null ? "Видаляємо…" : "Видалити",
+          onClick: () => {
+            if (confirmProgram) {
+              void removeProgram(confirmProgram);
+            }
+          },
+        }}
+        secondaryAction={{
+          label: "Скасувати",
+          onClick: () => setConfirmProgram(null),
+        }}
+      >
+        <p>
+          {confirmProgram
+            ? `«${confirmProgram.name}» зникне разом із днями. Вправи в каталозі залишаться.`
+            : null}
+        </p>
+      </Modal>
+
+      <Modal
+        open={todaySessions.length > 0 && !reminderDismissed}
+        onClose={() => setReminderDismissed(true)}
+        title="Сьогодні тренування"
+        primaryAction={{
+          label: "Добре",
+          onClick: () => setReminderDismissed(true),
+        }}
+      >
+        <ul className="home__reminder">
+          {todaySessions.map((session) => (
+            <li key={session.id}>
+              {session.programName}, день {session.day}
+            </li>
+          ))}
+        </ul>
+      </Modal>
 
       <Modal
         open={noProgramOpen}

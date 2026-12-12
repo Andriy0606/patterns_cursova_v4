@@ -33,11 +33,33 @@
   line-height: 1.45;
 }
 
+.program-details__day {
+  margin-top: 2rem;
+}
+
+.program-details__day h2 {
+  margin: 0;
+  font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.program-details__day-type {
+  margin: 0.35rem 0 0;
+  color: var(--yellow);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .program-details__grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
-  margin-top: 1.75rem;
+  margin-top: 1rem;
 }
 
 .program-details__status {

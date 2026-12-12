@@ -1,7 +1,19 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import AppHeader from "../../components/app-header/AppHeader.tsx";
+import Modal from "../../components/modal/Modal.tsx";
 import ProgramCard from "./ProgramCard.tsx";
 import "./programs-library.css";
+
+const WEEKDAYS = [
+  { value: 1, label: "Понеділок" },
+  { value: 2, label: "Вівторок" },
+  { value: 3, label: "Середа" },
+  { value: 4, label: "Четвер" },
+  { value: 5, label: "Пʼятниця" },
+  { value: 6, label: "Субота" },
+  { value: 7, label: "Неділя" },
+] as const;
 
 const PROGRAM_GROUPS = [
   "Груди",
@@ -21,11 +33,24 @@ type LibraryProgram = {
   image: string | null;
 };
 
+type ScheduleTarget = {
+  id: number;
+  name: string;
+  days: number[];
+};
+
 export default function ProgramsLibraryPage() {
   const [activeGroup, setActiveGroup] = useState<ProgramGroup>("Груди");
   const [programs, setPrograms] = useState<LibraryProgram[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectError, setSelectError] = useState<string | null>(null);
+  const [selectingId, setSelectingId] = useState<number | null>(null);
+  const [schedule, setSchedule] = useState<ScheduleTarget | null>(null);
+  const [weekdayByDay, setWeekdayByDay] = useState<Record<number, number>>({});
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     let cancelled = false;
@@ -61,8 +86,72 @@ export default function ProgramsLibraryPage() {
 
   const visible = programs.filter((program) => program.group === activeGroup);
 
+  function closeSchedule() {
+    if (saving) {
+      return;
+    }
+    setSchedule(null);
+    setScheduleError(null);
+    setWeekdayByDay({});
+  }
+
+  async function openSchedule(program: LibraryProgram) {
+    setSelectError(null);
+    setSelectingId(program.id);
+    try {
+      const response = await fetch(`/api/programs/${program.id}`);
+      if (!response.ok) {
+        throw new Error("Не вдалося відкрити програму");
+      }
+      const data = (await response.json()) as { workouts: { day: number }[] };
+      const days = [...new Set(data.workouts.map((workout) => workout.day))].sort(
+        (left, right) => left - right,
+      );
+      setWeekdayByDay({});
+      setScheduleError(null);
+      setSchedule({ id: program.id, name: program.name, days });
+    } catch {
+      setSelectError("Не вдалося відкрити дні програми");
+    } finally {
+      setSelectingId(null);
+    }
+  }
+
+  async function saveSchedule() {
+    if (!schedule) {
+      return;
+    }
+    if (schedule.days.some((day) => weekdayByDay[day] === undefined)) {
+      setScheduleError("Вкажи день тижня для кожного дня програми");
+      return;
+    }
+
+    setScheduleError(null);
+    setSaving(true);
+    try {
+      const response = await fetch(`/api/programs/${schedule.id}/select`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          weekdays: schedule.days.map((day) => ({ day, weekday: weekdayByDay[day] })),
+        }),
+      });
+      if (response.status === 204) {
+        navigate("/home");
+        return;
+      }
+      const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+      setScheduleError(payload?.message ?? "Не вдалося обрати програму");
+    } catch {
+      setScheduleError("Немає зв'язку з сервером. Перевірте, що бекенд запущений.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <main className="programs-library rails--both">
+      <AppHeader />
       <Link className="programs-library__back" to="/home">
         ← На головну
       </Link>
@@ -95,6 +184,7 @@ export default function ProgramsLibraryPage() {
         className="programs-library__programs"
         aria-label={`Програми: ${activeGroup}`}
       >
+        {selectError ? <p className="programs-library__empty">{selectError}</p> : null}
         {loading ? (
           <p className="programs-library__empty">Завантаження…</p>
         ) : error ? (
@@ -107,6 +197,9 @@ export default function ProgramsLibraryPage() {
                 id={program.id}
                 name={program.name}
                 image={program.image}
+                disabled={selectingId !== null || schedule !== null || saving}
+                busy={selectingId === program.id}
+                onSelect={() => void openSchedule(program)}
               />
             ))}
           </div>
@@ -116,6 +209,63 @@ export default function ProgramsLibraryPage() {
           </p>
         )}
       </section>
+
+      <Modal
+        open={schedule !== null}
+        onClose={closeSchedule}
+        title="Дні тижня"
+        primaryAction={{
+          label: saving ? "Зберігаємо…" : "Поставити",
+          onClick: () => void saveSchedule(),
+        }}
+        secondaryAction={{
+          label: "Скасувати",
+          onClick: closeSchedule,
+        }}
+      >
+        <p>
+          {schedule
+            ? `«${schedule.name}»: обери день тижня для кожного дня. Дати порахуються на чотири тижні.`
+            : null}
+        </p>
+        <div className="schedule">
+          {schedule?.days.map((day) => (
+            <label key={day}>
+              День {day}
+              <select
+                value={weekdayByDay[day] ?? ""}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  setWeekdayByDay((current) => {
+                    const next = { ...current };
+                    if (!Number.isInteger(value) || value < 1) {
+                      delete next[day];
+                      return next;
+                    }
+                    next[day] = value;
+                    return next;
+                  });
+                }}
+              >
+                <option value="">Оберіть</option>
+                {WEEKDAYS.map((item) => (
+                  <option
+                    key={item.value}
+                    value={item.value}
+                    disabled={Object.entries(weekdayByDay).some(
+                      ([programDay, weekday]) =>
+                        Number(programDay) !== day && weekday === item.value,
+                    )}
+                  >
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+        {scheduleError ? <p className="schedule__error">{scheduleError}</p> : null}
+      </Modal>
     </main>
   );
 }

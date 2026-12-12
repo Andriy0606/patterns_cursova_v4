@@ -6,9 +6,11 @@ type ProgramCardProps = {
   name: string;
   image: string | null;
   onSelect?: () => void;
+  disabled?: boolean;
+  busy?: boolean;
 };
 
-export default function ProgramCard({ id, name, image, onSelect }: ProgramCardProps) {
+export default function ProgramCard({ id, name, image, onSelect, disabled, busy }: ProgramCardProps) {
   return (
     <article className="card program-card">
       <div className="card__photo">
@@ -22,8 +24,8 @@ export default function ProgramCard({ id, name, image, onSelect }: ProgramCardPr
           <Link className="btn btn--ghost" to={`/programs/${id}`}>
             Деталі
           </Link>
-          <button type="button" className="btn" onClick={onSelect}>
-            Обрати
+          <button type="button" className="btn" onClick={onSelect} disabled={!onSelect || disabled}>
+            {busy ? "Обираємо…" : "Обрати"}
           </button>
         </div>
       </div>

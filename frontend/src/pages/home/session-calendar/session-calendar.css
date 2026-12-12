@@ -1,0 +1,274 @@
+.session-calendar {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.session-calendar__month {
+  padding: 1.1rem 0.85rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(ellipse at 50% 0%, #242424 0%, #161616 58%, #141414 100%);
+}
+
+.session-calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0.35rem;
+}
+
+.session-calendar__title {
+  margin: 0;
+  font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.session-calendar__nav {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.session-calendar__nav button {
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.session-calendar__nav button:hover {
+  color: var(--yellow);
+}
+
+.session-calendar__nav button:focus-visible,
+.session-calendar__day:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.session-calendar__weekdays,
+.session-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.session-calendar__weekdays {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.session-calendar__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 2.75rem;
+  border: 0;
+  padding: 0.15rem 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.session-calendar__day.is-outside {
+  color: #6a655a;
+}
+
+.session-calendar__day.is-today:not(.is-selected) .session-calendar__number {
+  color: var(--yellow);
+}
+
+.session-calendar__number {
+  display: grid;
+  width: 1.85rem;
+  height: 1.85rem;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
+.session-calendar__day.is-selected .session-calendar__number {
+  box-shadow: inset 0 0 0 2px var(--yellow);
+}
+
+.session-calendar__dot,
+.session-calendar__dot-slot {
+  width: 0.28rem;
+  height: 0.28rem;
+}
+
+.session-calendar__dot {
+  border-radius: 999px;
+  background: var(--yellow);
+}
+
+.session-calendar__day.is-outside .session-calendar__dot {
+  opacity: 0.45;
+}
+
+.session-calendar__aside {
+  min-width: 0;
+}
+
+.session-calendar__picked {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  text-transform: capitalize;
+}
+
+.session-calendar__list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.session-calendar__item {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.95rem 1rem 0.95rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--yellow);
+  border-radius: 0.35rem;
+  background: #1a1a1a;
+}
+
+.session-calendar__item-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.session-calendar__item a {
+  color: var(--ink);
+  font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-decoration: none;
+}
+
+.session-calendar__item a:hover {
+  color: var(--yellow);
+}
+
+.session-calendar__start {
+  justify-self: start;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.session-calendar__load {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.session-calendar__load label {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.session-calendar__load input {
+  width: 7.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.55rem 0.7rem;
+  background: #111111;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.session-calendar__load input:focus {
+  outline: 2px solid var(--yellow);
+}
+
+.session-calendar__load-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.session-calendar__item p.session-calendar__exercise {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.session-calendar__loads {
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.session-calendar__loads li {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.session-calendar__item .session-calendar__error {
+  margin: 0;
+  color: #ff8f8f;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.session-calendar__item-head span,
+.session-calendar__item p,
+.session-calendar__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.session-calendar__item-head span {
+  flex: 0 0 auto;
+  color: var(--yellow);
+  font-weight: 650;
+}
+
+.session-calendar__empty {
+  margin-top: 0.85rem;
+}
+
+@media (min-width: 900px) {
+  .session-calendar {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.75rem;
+  }
+
+  .session-calendar__month {
+    width: 22rem;
+  }
+}
