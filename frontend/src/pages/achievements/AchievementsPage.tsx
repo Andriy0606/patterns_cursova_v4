@@ -245,7 +245,7 @@ function AdminAchievements() {
                   Змінити
                 </button>
                 <button
-                  className="btn btn--ghost"
+                  className="btn btn--danger"
                   type="button"
                   onClick={() => {
                     setDeleteError(null);
@@ -253,7 +253,7 @@ function AdminAchievements() {
                   }}
                   disabled={pending}
                 >
-                  Видалити
+                  Прибрати
                 </button>
               </div>
             </li>
@@ -268,9 +268,10 @@ function AdminAchievements() {
             setDeleteError(null);
           }
         }}
-        title="Видалити досягнення"
+        title="Прибрати досягнення"
         primaryAction={{
-          label: pending ? "Видаляємо…" : "Видалити",
+          label: pending ? "Прибираємо…" : "Прибрати",
+          danger: true,
           onClick: () => void confirmDelete(),
         }}
         secondaryAction={{
@@ -285,8 +286,8 @@ function AdminAchievements() {
       >
         <p>
           {removing
-            ? `Прибрати «${removing.name}»? У клієнтів воно також зникне зі списку отриманих.`
-            : "Прибрати це досягнення?"}
+            ? `Прибрати «${removing.name}»? Увесь прогрес за цим досягненням буде скасовано.`
+            : "Прибрати це досягнення? Увесь прогрес буде скасовано."}
         </p>
         {deleteError ? <p className="achievements__error">{deleteError}</p> : null}
       </Modal>

@@ -265,7 +265,7 @@ function AdminChallenges() {
                   Змінити
                 </button>
                 <button
-                  className="btn btn--ghost"
+                  className="btn btn--danger"
                   type="button"
                   onClick={() => {
                     setDeleteError(null);
@@ -273,7 +273,7 @@ function AdminChallenges() {
                   }}
                   disabled={pending}
                 >
-                  Видалити
+                  Прибрати
                 </button>
               </div>
             </li>
@@ -288,9 +288,10 @@ function AdminChallenges() {
             setDeleteError(null);
           }
         }}
-        title="Видалити челендж"
+        title="Прибрати челендж"
         primaryAction={{
-          label: pending ? "Видаляємо…" : "Видалити",
+          label: pending ? "Прибираємо…" : "Прибрати",
+          danger: true,
           onClick: () => void confirmDelete(),
         }}
         secondaryAction={{
@@ -305,8 +306,8 @@ function AdminChallenges() {
       >
         <p>
           {removing
-            ? `Прибрати «${removing.name}»? Прогрес клієнтів за цим челенджем також зникне.`
-            : "Прибрати цей челендж?"}
+            ? `Прибрати «${removing.name}»? Увесь прогрес за цим челенджем буде скасовано.`
+            : "Прибрати цей челендж? Увесь прогрес буде скасовано."}
         </p>
         {deleteError ? <p className="challenges__error">{deleteError}</p> : null}
       </Modal>

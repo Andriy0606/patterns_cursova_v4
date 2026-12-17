@@ -6,6 +6,7 @@ export type ModalAction = {
   label: string;
   to?: string;
   onClick?: () => void;
+  danger?: boolean;
 };
 
 type ModalProps = {
@@ -25,7 +26,11 @@ function ActionButton({
   variant: "primary" | "ghost";
 }) {
   const className =
-    variant === "primary" ? "btn modal__btn" : "btn btn--ghost modal__btn";
+    variant === "ghost"
+      ? "btn btn--ghost modal__btn"
+      : action.danger
+        ? "btn btn--danger modal__btn"
+        : "btn modal__btn";
 
   if (action.to) {
     return (

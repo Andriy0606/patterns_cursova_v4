@@ -186,11 +186,7 @@ export default function HomePage() {
 
   function askRemove(program: MyProgram) {
     setRemoveError(null);
-    if (program.individual) {
-      setConfirmProgram(program);
-      return;
-    }
-    void removeProgram(program);
+    setConfirmProgram(program);
   }
 
   async function removeProgram(program: MyProgram) {
@@ -269,11 +265,11 @@ export default function HomePage() {
                 </div>
                 <button
                   type="button"
-                  className="home__program-remove"
+                  className="btn btn--danger home__program-remove"
                   disabled={removingId === program.id}
                   onClick={() => askRemove(program)}
                 >
-                  {program.individual ? "Видалити" : "Прибрати"}
+                  Прибрати
                 </button>
               </li>
             ))}
@@ -284,24 +280,71 @@ export default function HomePage() {
       <ProgressSection />
 
       <section className="home__section">
-        <h2>Далі</h2>
-        <ul className="home__links">
-          <li>
-            <Link to="/programs/library">Бібліотека програм</Link>
-          </li>
-          <li>
-            <Link to="/programs/new">Скласти індивідуальну</Link>
-          </li>
-          <li>
-            <Link to="/challenges">Челенджі</Link>
-          </li>
-          <li>
-            <Link to="/achievements">Досягнення</Link>
-          </li>
-          <li>
-            <Link to="/friends">Рейтинг з друзями</Link>
-          </li>
-        </ul>
+        <h2>Обери програму</h2>
+        <p className="home__hint">Готова з бібліотеки або зібрана під себе.</p>
+        <div className="home__cards home__cards--pair">
+          <Link className="home__card" to="/programs/library">
+            <img className="home__card-image" src="/home-card/library.jpg" alt="" />
+            <span className="home__card-shade" aria-hidden="true" />
+            <span className="home__card-copy">
+              <span className="home__card-title">Бібліотека програм</span>
+              <span className="home__card-text">Обери готову програму за групою м’язів.</span>
+            </span>
+          </Link>
+          <Link className="home__card" to="/programs/new">
+            <img className="home__card-image" src="/home-card/individual.jpg" alt="" />
+            <span className="home__card-shade" aria-hidden="true" />
+            <span className="home__card-copy">
+              <span className="home__card-title">Індивідуальна програма</span>
+              <span className="home__card-text">Збери власні дні, вправи і розклад.</span>
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="home__section">
+        <h2>Челенджі</h2>
+        <p className="home__hint">Цілі на період і прогрес за завершеними заняттями.</p>
+        <div className="home__cards">
+          <Link className="home__card home__card--wide" to="/challenges">
+            <img className="home__card-image" src="/home-card/challenges.jpg" alt="" />
+            <span className="home__card-shade" aria-hidden="true" />
+            <span className="home__card-copy">
+              <span className="home__card-title">Мої челенджі</span>
+              <span className="home__card-text">Дивись прогрес і рухайся до цілі.</span>
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="home__section">
+        <h2>Досягнення</h2>
+        <p className="home__hint">Відзнаки за кількість завершених занять.</p>
+        <div className="home__cards">
+          <Link className="home__card home__card--wide" to="/achievements">
+            <img className="home__card-image" src="/home-card/achievements.jpg" alt="" />
+            <span className="home__card-shade" aria-hidden="true" />
+            <span className="home__card-copy">
+              <span className="home__card-title">Мої досягнення</span>
+              <span className="home__card-text">Отримані значки і ті, що ще попереду.</span>
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      <section className="home__section">
+        <h2>Рейтинг з друзями</h2>
+        <p className="home__hint">Порівняй завершені заняття за обраний період.</p>
+        <div className="home__cards">
+          <Link className="home__card home__card--wide" to="/friends">
+            <img className="home__card-image" src="/home-card/friends.jpg" alt="" />
+            <span className="home__card-shade" aria-hidden="true" />
+            <span className="home__card-copy">
+              <span className="home__card-title">Рейтинг</span>
+              <span className="home__card-text">Додай друзів і змагайся за активністю.</span>
+            </span>
+          </Link>
+        </div>
       </section>
 
       <Modal
@@ -311,9 +354,10 @@ export default function HomePage() {
             setConfirmProgram(null);
           }
         }}
-        title="Видалити програму"
+        title="Прибрати програму"
         primaryAction={{
-          label: removingId !== null ? "Видаляємо…" : "Видалити",
+          label: removingId !== null ? "Прибираємо…" : "Прибрати",
+          danger: true,
           onClick: () => {
             if (confirmProgram) {
               void removeProgram(confirmProgram);
@@ -327,7 +371,7 @@ export default function HomePage() {
       >
         <p>
           {confirmProgram
-            ? `«${confirmProgram.name}» зникне разом із днями. Вправи в каталозі залишаться.`
+            ? `Прибрати «${confirmProgram.name}»? Увесь прогрес цієї програми буде стерто.`
             : null}
         </p>
       </Modal>

@@ -152,6 +152,22 @@ h1{
   background: transparent;
 }
 
+.btn--danger {
+  background: #c62828;
+  color: #fff;
+  border: 1px solid #c62828;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: #e53935;
+  border-color: #e53935;
+  color: #fff;
+}
+
+.btn--danger:focus-visible {
+  outline-color: #ff8f8f;
+}
+
 .session-loading {
   margin: 2rem;
   color: var(--muted);
