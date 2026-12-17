@@ -1,0 +1,73 @@
+.progress__range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.progress__range label {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.progress__range input {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.45rem 0.6rem;
+  background: #111111;
+  color: var(--ink);
+  color-scheme: dark;
+  font: inherit;
+}
+
+.progress__range input:focus {
+  outline: 2px solid var(--yellow);
+}
+
+.progress__chart {
+  margin-top: 1.35rem;
+}
+
+.progress__chart h3 {
+  margin: 0 0 0.45rem;
+  font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.progress__chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.progress__chart text {
+  fill: var(--muted);
+  font-size: 12px;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.progress__axis {
+  stroke: var(--muted);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
+.progress__grid {
+  stroke: #5c584e;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.progress__chart polyline {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2;
+}
+
+.progress__chart circle,
+.progress__chart rect {
+  fill: var(--yellow);
+}

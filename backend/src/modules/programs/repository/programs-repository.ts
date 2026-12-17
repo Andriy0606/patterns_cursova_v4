@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import { Exercise } from "../../../domain/Exercise.js";
 import type { ExerciseAssignment } from "../../../domain/ExerciseAssignment.js";
 import { Profile } from "../../../domain/Profile.js";
@@ -121,7 +122,10 @@ export async function findProgramById(id: number): Promise<TrainingProgram | nul
 }
 
 /** Зберігає зібрану в domain програму (Composite) разом із новими вправами з id < 0 як «ще не в каталозі» не підтримуємо — вправи мають існувати. */
-export async function insertLibraryProgram(program: TrainingProgram): Promise<number> {
+export async function insertLibraryProgram(
+  program: TrainingProgram,
+  image: string | null = null,
+): Promise<number> {
   if (program.individual) {
     throw new Error("insertLibraryProgram expects individual = false");
   }
@@ -131,10 +135,10 @@ export async function insertLibraryProgram(program: TrainingProgram): Promise<nu
     await client.query("begin");
 
     const programResult = await client.query<{ id: number }>(
-      `insert into training_programs (name, individual, "group")
-       values ($1, $2, $3)
+      `insert into training_programs (name, individual, "group", image)
+       values ($1, $2, $3, $4)
        returning id`,
-      [program.name, false, program.group],
+      [program.name, false, program.group, image],
     );
     const programId = programResult.rows[0].id;
 
@@ -166,34 +170,168 @@ export async function insertLibraryProgram(program: TrainingProgram): Promise<nu
   }
 }
 
+export async function findProgramImage(id: number): Promise<string | null> {
+  const result = await getPool().query<{ image: string | null }>(
+    `select image from training_programs where id = $1`,
+    [id],
+  );
+  return result.rows[0]?.image ?? null;
+}
+
+export async function listScheduledWorkoutDays(programId: number): Promise<number[]> {
+  const result = await getPool().query<{ day: number }>(
+    `select distinct w.day
+     from workouts w
+     join training_sessions s on s.workout_id = w.id
+     where w.program_id = $1
+     order by w.day`,
+    [programId],
+  );
+  return result.rows.map((row) => row.day);
+}
+
+/** Оновлює готову програму на місці. Дні з тим самим номером лишають свої заняття в календарі. */
+export async function replaceLibraryProgram(
+  id: number,
+  program: TrainingProgram,
+  image: string | null,
+): Promise<number | null> {
+  if (program.individual) {
+    throw new Error("replaceLibraryProgram expects individual = false");
+  }
+
+  const client = await getPool().connect();
+  try {
+    await client.query("begin");
+    const updated = await client.query<{ id: number }>(
+      `update training_programs
+       set name = $2, "group" = $3, image = $4
+       where id = $1 and individual = false
+       returning id`,
+      [id, program.name, program.group, image],
+    );
+    if (!updated.rows[0]) {
+      await client.query("rollback");
+      return null;
+    }
+
+    const existing = await client.query<{ id: number; day: number }>(
+      `select id, day from workouts where program_id = $1`,
+      [id],
+    );
+    const byDay = new Map(existing.rows.map((row) => [row.day, row.id]));
+    const nextDays = new Set(program.workouts().map((workout) => workout.day));
+    const removed = existing.rows.filter((row) => !nextDays.has(row.day)).map((row) => row.id);
+    if (removed.length > 0) {
+      await client.query(`delete from workouts where id = any($1::int[])`, [removed]);
+    }
+
+    for (const workout of program.workouts()) {
+      const currentId = byDay.get(workout.day);
+      if (currentId === undefined) {
+        const inserted = await client.query<{ id: number }>(
+          `insert into workouts (program_id, day, type)
+           values ($1, $2, $3)
+           returning id`,
+          [id, workout.day, workout.type],
+        );
+        await writeWorkoutExercises(client, inserted.rows[0].id, workout.exercises());
+        continue;
+      }
+      await client.query(`update workouts set type = $2 where id = $1`, [currentId, workout.type]);
+      await client.query(`delete from workout_exercises where workout_id = $1`, [currentId]);
+      await writeWorkoutExercises(client, currentId, workout.exercises());
+    }
+
+    await client.query("commit");
+    return id;
+  } catch (error) {
+    await client.query("rollback");
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+async function writeWorkoutExercises(
+  client: PoolClient,
+  workoutId: number,
+  exercises: readonly ExerciseAssignment[],
+): Promise<void> {
+  for (const item of exercises) {
+    await client.query(
+      `insert into workout_exercises (workout_id, exercise_id, repetitions, duration, load)
+       values ($1, $2, $3, $4, $5)`,
+      [workoutId, item.exercise.id, ...assignmentColumns(item)],
+    );
+  }
+}
+
 export async function insertExercise(exercise: {
   name: string;
   muscles: string[];
   difficulty: string;
   equipment: string[];
+  image?: string | null;
   weighted: boolean;
 }): Promise<Exercise> {
-  const result = await getPool().query<{
-    id: number;
-    name: string;
-    muscles: string[];
-    difficulty: string;
-    equipment: string[];
-    weighted: boolean;
-  }>(
-    `insert into exercises (name, muscles, difficulty, equipment, weighted)
-     values ($1, $2, $3, $4, $5)
-     returning id, name, muscles, difficulty, equipment, weighted`,
-    [exercise.name, exercise.muscles, exercise.difficulty, exercise.equipment, exercise.weighted],
+  const result = await getPool().query<CatalogExerciseRow>(
+    `insert into exercises (name, muscles, difficulty, equipment, image, weighted)
+     values ($1, $2, $3, $4, $5, $6)
+     returning id, name, muscles, difficulty, equipment, image, weighted`,
+    [
+      exercise.name,
+      exercise.muscles,
+      exercise.difficulty,
+      exercise.equipment,
+      exercise.image ?? null,
+      exercise.weighted,
+    ],
+  );
+  return exerciseFromRow(result.rows[0]);
+}
+
+export async function updateExercise(exercise: {
+  id: number;
+  name: string;
+  muscles: string[];
+  difficulty: string;
+  equipment: string[];
+  image: string | null;
+  weighted: boolean;
+}): Promise<Exercise | null> {
+  const result = await getPool().query<CatalogExerciseRow>(
+    `update exercises
+     set name = $2,
+         muscles = $3,
+         difficulty = $4,
+         equipment = $5,
+         image = $6,
+         weighted = $7
+     where id = $1
+     returning id, name, muscles, difficulty, equipment, image, weighted`,
+    [
+      exercise.id,
+      exercise.name,
+      exercise.muscles,
+      exercise.difficulty,
+      exercise.equipment,
+      exercise.image,
+      exercise.weighted,
+    ],
   );
   const row = result.rows[0];
+  return row ? exerciseFromRow(row) : null;
+}
+
+function exerciseFromRow(row: CatalogExerciseRow): Exercise {
   return new Exercise(
     row.id,
     row.name,
     row.muscles,
     row.difficulty,
     row.equipment,
-    null,
+    row.image,
     row.weighted,
   );
 }
@@ -246,18 +384,7 @@ export async function findExercisesByIds(ids: number[]): Promise<Exercise[]> {
      where id = any($1::int[])`,
     [ids],
   );
-  return result.rows.map(
-    (row) =>
-      new Exercise(
-        row.id,
-        row.name,
-        row.muscles,
-        row.difficulty,
-        row.equipment,
-        row.image,
-        row.weighted,
-      ),
-  );
+  return result.rows.map((row) => exerciseFromRow(row));
 }
 
 export async function findWorkoutById(workoutId: number): Promise<Workout | null> {

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AppHeader from "../../components/app-header/AppHeader.tsx";
 import Modal from "../../components/modal/Modal.tsx";
+import { useSession } from "../../lib/session.tsx";
 import ProgramCard from "./ProgramCard.tsx";
 import "./programs-library.css";
 
@@ -39,8 +40,17 @@ type ScheduleTarget = {
   days: number[];
 };
 
+function isProgramGroup(value: string | null): value is ProgramGroup {
+  return PROGRAM_GROUPS.some((group) => group === value);
+}
+
 export default function ProgramsLibraryPage() {
-  const [activeGroup, setActiveGroup] = useState<ProgramGroup>("Груди");
+  const { user } = useSession();
+  const [searchParams] = useSearchParams();
+  const requestedGroup = searchParams.get("group");
+  const [activeGroup, setActiveGroup] = useState<ProgramGroup>(
+    isProgramGroup(requestedGroup) ? requestedGroup : "Груди",
+  );
   const [programs, setPrograms] = useState<LibraryProgram[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -197,9 +207,10 @@ export default function ProgramsLibraryPage() {
                 id={program.id}
                 name={program.name}
                 image={program.image}
+                editTo={user?.role === "admin" ? `/programs/library/${program.id}/edit` : undefined}
                 disabled={selectingId !== null || schedule !== null || saving}
                 busy={selectingId === program.id}
-                onSelect={() => void openSchedule(program)}
+                onSelect={user?.role === "admin" ? undefined : () => void openSchedule(program)}
               />
             ))}
           </div>

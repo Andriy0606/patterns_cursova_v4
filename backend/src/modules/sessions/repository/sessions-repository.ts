@@ -88,6 +88,7 @@ export type UserSessionView = {
   loads: SessionLoadView[];
   awards: { name: string }[];
   challenges: { name: string; progress: number; goal: number }[];
+  bodyWeight: number | null;
 };
 
 type UserSessionRow = {
@@ -135,6 +136,7 @@ export async function listUserSessions(userId: number, today = new Date()): Prom
     loads: loads.get(row.id) ?? [],
     awards: [],
     challenges: [],
+    bodyWeight: null,
   }));
 }
 
@@ -246,6 +248,7 @@ export async function findUserSession(
     loads: [],
     awards: [],
     challenges: [],
+    bodyWeight: null,
     workoutId: row.workout_id,
     session,
   };

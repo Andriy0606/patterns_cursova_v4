@@ -58,3 +58,32 @@ export const sessionSchema = {
     },
   },
 } as const;
+
+export const changePasswordSchema = {
+  body: {
+    type: "object",
+    additionalProperties: false,
+    required: ["email", "password", "passwordConfirm"],
+    properties: {
+      email: { type: "string", pattern: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" },
+      password: { type: "string", minLength: 8 },
+      passwordConfirm: { type: "string", minLength: 8 },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ok"],
+      properties: {
+        ok: { type: "boolean" },
+      },
+    },
+  },
+} as const;
+
+export type ChangePasswordBody = {
+  email: string;
+  password: string;
+  passwordConfirm: string;
+};

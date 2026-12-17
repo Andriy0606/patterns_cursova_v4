@@ -5,12 +5,13 @@ type ProgramCardProps = {
   id: number;
   name: string;
   image: string | null;
+  editTo?: string;
   onSelect?: () => void;
   disabled?: boolean;
   busy?: boolean;
 };
 
-export default function ProgramCard({ id, name, image, onSelect, disabled, busy }: ProgramCardProps) {
+export default function ProgramCard({ id, name, image, editTo, onSelect, disabled, busy }: ProgramCardProps) {
   return (
     <article className="card program-card">
       <div className="card__photo">
@@ -24,9 +25,15 @@ export default function ProgramCard({ id, name, image, onSelect, disabled, busy 
           <Link className="btn btn--ghost" to={`/programs/${id}`}>
             Деталі
           </Link>
-          <button type="button" className="btn" onClick={onSelect} disabled={!onSelect || disabled}>
-            {busy ? "Обираємо…" : "Обрати"}
-          </button>
+          {editTo ? (
+            <Link className="btn" to={editTo}>
+              Змінити
+            </Link>
+          ) : (
+            <button type="button" className="btn" onClick={onSelect} disabled={!onSelect || disabled}>
+              {busy ? "Обираємо…" : "Обрати"}
+            </button>
+          )}
         </div>
       </div>
     </article>

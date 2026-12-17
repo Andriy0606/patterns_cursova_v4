@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AppHeader from "../../components/app-header/AppHeader.tsx";
 import Modal from "../../components/modal/Modal.tsx";
+import ProgressSection from "./progress/ProgressSection.tsx";
 import SessionCalendar, { type CalendarSession } from "./session-calendar/SessionCalendar.tsx";
 import "./home.css";
 
@@ -29,7 +30,7 @@ export default function HomePage() {
   const [noProgramOpen, setNoProgramOpen] = useState(false);
   const [removingId, setRemovingId] = useState<number | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [busyAction, setBusyAction] = useState<"start" | "finish" | "record" | null>(null);
+  const [busyAction, setBusyAction] = useState<"start" | "finish" | "record" | "weight" | null>(null);
   const [actionError, setActionError] = useState<{ id: number; message: string } | null>(null);
   const [confirmProgram, setConfirmProgram] = useState<MyProgram | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
@@ -99,6 +100,49 @@ export default function HomePage() {
         id: session.id,
         message: "Немає зв'язку з сервером. Перевірте, що бекенд запущений.",
       });
+    } finally {
+      setBusyId(null);
+      setBusyAction(null);
+    }
+  }
+
+  async function recordWeight(session: CalendarSession, weight: number) {
+    setActionError(null);
+    setBusyId(session.id);
+    setBusyAction("weight");
+    try {
+      const response = await fetch(`/api/sessions/${session.id}/weight`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ weight }),
+      });
+      if (response.ok) {
+        const updated = (await response.json()) as CalendarSession;
+        setSessions((current) =>
+          current?.map((item) => {
+            if (item.id === updated.id) {
+              return updated;
+            }
+            if (item.date === updated.date) {
+              return { ...item, bodyWeight: updated.bodyWeight };
+            }
+            return item;
+          }) ?? current,
+        );
+        return true;
+      }
+      const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+      setActionError({
+        id: session.id,
+        message: payload?.message ?? "Не вдалося записати вагу тіла",
+      });
+      return false;
+    } catch {
+      setActionError({
+        id: session.id,
+        message: "Немає зв'язку з сервером. Перевірте, що бекенд запущений.",
+      });
+      return false;
     } finally {
       setBusyId(null);
       setBusyAction(null);
@@ -199,6 +243,7 @@ export default function HomePage() {
             onStart={(session) => void changeSession(session, "start")}
             onFinish={(session) => void changeSession(session, "finish")}
             onRecord={recordLoad}
+            onWeigh={recordWeight}
           />
         ) : null}
       </section>
@@ -236,13 +281,7 @@ export default function HomePage() {
         ) : null}
       </section>
 
-      <section className="home__section">
-        <h2>Прогрес</h2>
-        <p className="home__hint">
-          Вага та завершені тренування за обраний період.
-        </p>
-        <p className="home__empty">Графік зʼявиться, коли будуть дані.</p>
-      </section>
+      <ProgressSection />
 
       <section className="home__section">
         <h2>Далі</h2>
@@ -254,7 +293,13 @@ export default function HomePage() {
             <Link to="/programs/new">Скласти індивідуальну</Link>
           </li>
           <li>
-            <span>Челенджі, досягнення, рейтинг з друзями — наступні екрани</span>
+            <Link to="/challenges">Челенджі</Link>
+          </li>
+          <li>
+            <Link to="/achievements">Досягнення</Link>
+          </li>
+          <li>
+            <Link to="/friends">Рейтинг з друзями</Link>
           </li>
         </ul>
       </section>

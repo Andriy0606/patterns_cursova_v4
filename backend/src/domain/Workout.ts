@@ -6,12 +6,21 @@ import type { Profile } from "./Profile.js";
 export class Workout {
   private readonly items: ExerciseAssignment[] = [];
   private readonly calorieStrategy: CalorieStrategy;
+  /** Дати завершених занять цього дня. Не поле діаграми: їх приносить звіт. */
+  private readonly completedOn: Date[];
 
   constructor(
     readonly day: number,
     readonly type: string,
+    completedOn: readonly Date[] = [],
   ) {
     this.calorieStrategy = calorieStrategyFor(type);
+    this.completedOn = completedOn.map((date) => {
+      if (Number.isNaN(date.getTime())) {
+        throw new Error("completed session date is invalid");
+      }
+      return date;
+    });
   }
 
   addExercise(assignment: ExerciseAssignment): void {
@@ -28,11 +37,26 @@ export class Workout {
     return this.calorieStrategy.calories(profile, this.items);
   }
 
-  /**
-   * Кількість TrainingSession цього Workout за період.
-   * Повна реалізація з'явиться разом із сесіями; поки заглушка.
-   */
-  popularity(_from: Date, _to: Date): number {
-    return 0;
+  /** Кількість завершених занять цього дня, чия дата входить у період. */
+  popularity(from: Date, to: Date): number {
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+      throw new Error("popularity period is invalid");
+    }
+    const start = dayKey(from);
+    const end = dayKey(to);
+    if (start > end) {
+      throw new Error("popularity period starts after it ends");
+    }
+    return this.completedOn.filter((date) => {
+      const day = dayKey(date);
+      return day >= start && day <= end;
+    }).length;
   }
+}
+
+function dayKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }

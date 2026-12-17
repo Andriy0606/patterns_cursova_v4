@@ -20,6 +20,7 @@ export type CalendarSession = {
   loads: SessionLoad[];
   awards: { name: string }[];
   challenges: { name: string; progress: number; goal: number }[];
+  bodyWeight: number | null;
 };
 
 const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
@@ -34,11 +35,12 @@ const SESSION_STATE: Record<CalendarSession["state"], string> = {
 type SessionCalendarProps = {
   sessions: CalendarSession[];
   busyId: number | null;
-  busyAction: "start" | "finish" | "record" | null;
+  busyAction: "start" | "finish" | "record" | "weight" | null;
   actionError: { id: number; message: string } | null;
   onStart: (session: CalendarSession) => void;
   onFinish: (session: CalendarSession) => void;
   onRecord: (session: CalendarSession, exerciseId: number, load: number) => Promise<boolean>;
+  onWeigh: (session: CalendarSession, weight: number) => Promise<boolean>;
 };
 
 function toIso(date: Date): string {
@@ -87,6 +89,7 @@ export default function SessionCalendar({
   onStart,
   onFinish,
   onRecord,
+  onWeigh,
 }: SessionCalendarProps) {
   const [selected, setSelected] = useState(() => initialDay(sessions));
   const [visibleMonth, setVisibleMonth] = useState(() => monthStart(parseIso(selected)));
@@ -241,30 +244,17 @@ export default function SessionCalendar({
                     {busyId === session.id && busyAction === "start" ? "Починаємо…" : "Почати"}
                   </button>
                 ) : null}
-                {session.state === "inProgress" && session.loads.length > 0 ? (
-                  <SessionLoadStep
+                {session.state === "inProgress" ? (
+                  <InProgressWorkout
                     session={session}
                     busy={busyId !== null}
-                    onRecord={(exerciseId, load) => onRecord(session, exerciseId, load)}
-                    onFinish={
-                      session.loads.every((item) => item.load !== null)
-                        ? () => onFinish(session)
-                        : null
-                    }
                     finishLabel={
                       busyId === session.id && busyAction === "finish" ? "Завершуємо…" : "Завершити"
                     }
+                    onWeigh={(weight) => onWeigh(session, weight)}
+                    onRecord={(exerciseId, load) => onRecord(session, exerciseId, load)}
+                    onFinish={() => onFinish(session)}
                   />
-                ) : null}
-                {session.state === "inProgress" && session.loads.length === 0 ? (
-                  <button
-                    type="button"
-                    className="btn session-calendar__start"
-                    disabled={busyId !== null}
-                    onClick={() => onFinish(session)}
-                  >
-                    {busyId === session.id && busyAction === "finish" ? "Завершуємо…" : "Завершити"}
-                  </button>
                 ) : null}
                 {actionError?.id === session.id ? (
                   <p className="session-calendar__error">{actionError.message}</p>
@@ -277,6 +267,81 @@ export default function SessionCalendar({
         )}
       </div>
     </div>
+  );
+}
+
+function InProgressWorkout({
+  session,
+  busy,
+  finishLabel,
+  onWeigh,
+  onRecord,
+  onFinish,
+}: {
+  session: CalendarSession;
+  busy: boolean;
+  finishLabel: string;
+  onWeigh: (weight: number) => Promise<boolean>;
+  onRecord: (exerciseId: number, load: number) => Promise<boolean>;
+  onFinish: () => void;
+}) {
+  const [weighed, setWeighed] = useState(false);
+  const [value, setValue] = useState(() => (session.bodyWeight != null ? String(session.bodyWeight) : ""));
+  const [hint, setHint] = useState<string | null>(null);
+
+  if (!weighed) {
+    async function saveBody() {
+      const weight = Number(value);
+      if (value.trim() === "" || !Number.isFinite(weight) || weight <= 0) {
+        setHint("Вкажи вагу тіла");
+        return;
+      }
+      setHint(null);
+      const saved = await onWeigh(weight);
+      if (saved) {
+        setWeighed(true);
+      }
+    }
+
+    return (
+      <div className="session-calendar__load">
+        <label>
+          Вага тіла, кг
+          <input
+            type="number"
+            min={1}
+            step={0.1}
+            value={value}
+            disabled={busy}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </label>
+        <div className="session-calendar__load-actions">
+          <button type="button" className="btn" disabled={busy} onClick={() => void saveBody()}>
+            Далі
+          </button>
+        </div>
+        {hint ? <p className="session-calendar__error">{hint}</p> : null}
+      </div>
+    );
+  }
+
+  if (session.loads.length > 0) {
+    return (
+      <SessionLoadStep
+        session={session}
+        busy={busy}
+        onRecord={onRecord}
+        onFinish={session.loads.every((item) => item.load !== null) ? onFinish : null}
+        finishLabel={finishLabel}
+      />
+    );
+  }
+
+  return (
+    <button type="button" className="btn session-calendar__start" disabled={busy} onClick={onFinish}>
+      {finishLabel}
+    </button>
   );
 }
 

@@ -44,6 +44,7 @@ const sessionViewSchema = {
     "loads",
     "awards",
     "challenges",
+    "bodyWeight",
   ],
   properties: {
     id: { type: "integer" },
@@ -68,6 +69,29 @@ const sessionViewSchema = {
       type: "array",
       items: sessionChallengeSchema,
     },
+    bodyWeight: { type: ["number", "null"] },
+  },
+} as const;
+
+export const weighSessionSchema = {
+  params: {
+    type: "object",
+    additionalProperties: false,
+    required: ["id"],
+    properties: {
+      id: { type: "integer" },
+    },
+  },
+  body: {
+    type: "object",
+    additionalProperties: false,
+    required: ["weight"],
+    properties: {
+      weight: { type: "number", exclusiveMinimum: 0 },
+    },
+  },
+  response: {
+    200: sessionViewSchema,
   },
 } as const;
 

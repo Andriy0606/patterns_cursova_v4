@@ -1,4 +1,5 @@
 import { Reminder } from "../../../domain/Reminder.js";
+import { WeightRecord } from "../../../domain/WeightRecord.js";
 import { RepetitionAssignment } from "../../../domain/RepetitionAssignment.js";
 import { sessionPhase, type TrainingSession } from "../../../domain/TrainingSession.js";
 import {
@@ -13,6 +14,11 @@ import {
 } from "../../challenges/repository/challenges-repository.js";
 import { findProfileByUserId, findWorkoutById } from "../../programs/repository/programs-repository.js";
 import { saveReminder } from "../../reminders/repository/reminders-repository.js";
+import {
+  findBodyWeight,
+  listBodyWeights,
+  saveBodyWeight,
+} from "../../weights/repository/weights-repository.js";
 import {
   findUserSession,
   listSessionLoads,
@@ -50,6 +56,12 @@ export class SessionProfileNotFound extends Error {
 export class SessionLoadsMissing extends Error {
   constructor() {
     super("Спочатку вкажи вагу снаряда для кожної вправи");
+  }
+}
+
+export class SessionBodyWeightMissing extends Error {
+  constructor() {
+    super("Спочатку вкажи вагу тіла");
   }
 }
 
@@ -91,9 +103,10 @@ async function viewOf(
   },
 ): Promise<UserSessionView> {
   const state = sessionPhase(found.session);
-  const [awards, challenges] = await Promise.all([
+  const [awards, challenges, bodyWeight] = await Promise.all([
     listAwardedAchievements(userId),
     listChallengeSnapshots(userId),
+    findBodyWeight(userId, found.date),
   ]);
   return {
     id: found.id,
@@ -104,18 +117,22 @@ async function viewOf(
     state,
     calories: found.session.storedCalories(),
     loads: await listSessionLoads(userId, found.id),
+    bodyWeight,
     ...notesFor(found.date, state, awards, challenges),
   };
 }
 
 export async function getUserSessions(userId: number): Promise<UserSessionView[]> {
-  const [sessions, awards, challenges] = await Promise.all([
+  const [sessions, awards, challenges, weights] = await Promise.all([
     listUserSessions(userId),
     listAwardedAchievements(userId),
     listChallengeSnapshots(userId),
+    listBodyWeights(userId),
   ]);
+  const weightByDate = new Map(weights.map((item) => [item.date, item.weight]));
   return sessions.map((session) => ({
     ...session,
+    bodyWeight: weightByDate.get(session.date) ?? null,
     ...notesFor(session.date, session.state, awards, challenges),
   }));
 }
@@ -165,6 +182,11 @@ export async function finishUserSession(userId: number, sessionId: number): Prom
     throw new SessionFinishRejected();
   }
 
+  const bodyWeight = await findBodyWeight(userId, found.date);
+  if (bodyWeight === null) {
+    throw new SessionBodyWeightMissing();
+  }
+
   const loads = await listSessionLoads(userId, found.id);
   if (loads.some((item) => item.load === null)) {
     throw new SessionLoadsMissing();
@@ -208,6 +230,31 @@ export async function finishUserSession(userId: number, sessionId: number): Prom
   }
   await saveReminder(found.id, reminder.time);
 
+  return viewOf(userId, found);
+}
+
+/** Вага тіла до тренування. Записується на дату заняття і стає поточною вагою профілю. */
+export async function recordSessionBodyWeight(
+  userId: number,
+  sessionId: number,
+  weight: number,
+): Promise<UserSessionView> {
+  const found = await findUserSession(userId, sessionId);
+  if (!found) {
+    throw new SessionNotFound();
+  }
+  if (sessionPhase(found.session) !== "inProgress") {
+    throw new SessionRecordRejected("Вагу тіла можна вказати лише під час заняття", 409);
+  }
+
+  const profile = await findProfileByUserId(userId);
+  if (!profile) {
+    throw new SessionProfileNotFound();
+  }
+
+  const record = new WeightRecord(found.session.date, weight);
+  profile.update(profile.gender, profile.age, record.weight, profile.height);
+  await saveBodyWeight(userId, found.date, profile.weight);
   return viewOf(userId, found);
 }
 

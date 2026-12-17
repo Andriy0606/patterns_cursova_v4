@@ -1,10 +1,11 @@
 import type { FastifyInstance } from "fastify";
-import { finishMine, listMine, recordMine, startMine } from "../controller/sessions-controller.js";
+import { finishMine, listMine, recordMine, startMine, weighMine } from "../controller/sessions-controller.js";
 import {
   finishSessionSchema,
   recordSessionSchema,
   startSessionSchema,
   userSessionsSchema,
+  weighSessionSchema,
 } from "../schema/sessions-schema.js";
 
 export function registerSessionsRoutes(app: FastifyInstance): void {
@@ -12,4 +13,5 @@ export function registerSessionsRoutes(app: FastifyInstance): void {
   app.post("/api/sessions/:id/start", { schema: startSessionSchema }, startMine);
   app.post("/api/sessions/:id/finish", { schema: finishSessionSchema }, finishMine);
   app.post("/api/sessions/:id/record", { schema: recordSessionSchema }, recordMine);
+  app.post("/api/sessions/:id/weight", { schema: weighSessionSchema }, weighMine);
 }

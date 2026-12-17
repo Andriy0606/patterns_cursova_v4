@@ -1,0 +1,231 @@
+.achievements {
+  min-height: 100vh;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 1.5rem) 3rem;
+}
+
+.achievements__back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.achievements__back:hover {
+  color: var(--yellow);
+}
+
+.achievements h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 2.4rem);
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.achievements h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.achievements__lead,
+.achievements__empty,
+.achievements__meta {
+  margin: 0.75rem 0 0;
+  max-width: 40rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.achievements__form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.35rem;
+  padding: 1rem 1.1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: #161616;
+}
+
+.achievements__form-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.achievements label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.achievements input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.75rem 0.85rem;
+  background: #111111;
+  color: var(--ink);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.achievements input:focus {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
+.achievements__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.achievements__error {
+  margin: 0;
+  color: #ff8f8f;
+  line-height: 1.4;
+}
+
+.achievements__section {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.achievements__list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievements__section .achievements__list {
+  margin-top: 0;
+}
+
+.achievements__list li,
+.achievements__card {
+  display: grid;
+  gap: 0.55rem;
+  padding: 1rem 1.05rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background:
+    linear-gradient(180deg, rgba(245, 196, 0, 0.05), transparent 42%),
+    #161616;
+}
+
+.achievements__list li.is-editing {
+  border-color: var(--yellow);
+}
+
+.achievements__card--done {
+  border-color: color-mix(in srgb, var(--yellow) 45%, var(--line));
+  background:
+    linear-gradient(180deg, rgba(245, 196, 0, 0.1), transparent 48%),
+    #17150f;
+}
+
+.achievements__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.achievements__score {
+  margin: 0;
+  flex: 0 0 auto;
+  color: var(--yellow);
+  font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.achievements__score-goal {
+  color: var(--muted);
+  font-size: 0.72em;
+  font-weight: 500;
+}
+
+.achievements__track {
+  display: grid;
+  align-items: center;
+}
+
+.achievements__track-rail {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #2a2a2a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.achievements__track-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c79a00, var(--yellow));
+  transition: width 0.35s ease;
+}
+
+.achievements__admin-text {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.achievements__admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.achievements__name {
+  margin: 0;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.achievements__badge {
+  display: grid;
+  place-items: center;
+  color: var(--yellow);
+  filter: drop-shadow(0 0 0.35rem rgba(245, 196, 0, 0.3));
+}
+
+.achievements__list .achievements__meta {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 720px) {
+  .achievements__form {
+    grid-template-columns: minmax(0, 1fr) 8rem;
+    align-items: end;
+  }
+
+  .achievements__wide {
+    grid-column: 1 / -1;
+  }
+
+  .achievements__list li:not(.achievements__card) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}

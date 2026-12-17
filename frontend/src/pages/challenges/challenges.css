@@ -1,0 +1,229 @@
+.challenges {
+  min-height: 100vh;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 1.5rem) 3rem;
+}
+
+.challenges__back {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.challenges__back:hover {
+  color: var(--yellow);
+}
+
+.challenges h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 2.4rem);
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.challenges__lead,
+.challenges__empty,
+.challenges__meta {
+  margin: 0.75rem 0 0;
+  max-width: 40rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.challenges__form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.35rem;
+  padding: 1rem 1.1rem 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: #161616;
+}
+
+.challenges__form-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.challenges label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.challenges input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.75rem 0.85rem;
+  background: #111111;
+  color: var(--ink);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.challenges input:focus {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
+.challenges__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.challenges__error {
+  margin: 0;
+  color: #ff8f8f;
+  line-height: 1.4;
+}
+
+.challenges__list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.challenges__list li,
+.challenges__card {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.05rem 1.05rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background:
+    linear-gradient(180deg, rgba(245, 196, 0, 0.05), transparent 42%),
+    #161616;
+}
+
+.challenges__list li.is-editing {
+  border-color: var(--yellow);
+}
+
+.challenges__admin-text {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.challenges__admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+@media (min-width: 720px) {
+  .challenges__list li:not(.challenges__card) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.challenges__card--done {
+  border-color: color-mix(in srgb, var(--yellow) 45%, var(--line));
+  background:
+    linear-gradient(180deg, rgba(245, 196, 0, 0.1), transparent 48%),
+    #17150f;
+}
+
+.challenges__card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.challenges__name,
+.challenges__score {
+  margin: 0;
+}
+
+.challenges__name {
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.challenges__score {
+  flex: 0 0 auto;
+  color: var(--yellow);
+  font-family: "Oswald", "Segoe UI", Arial, sans-serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.challenges__score-goal {
+  color: var(--muted);
+  font-size: 0.72em;
+  font-weight: 500;
+}
+
+.challenges__track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.challenges__track-rail {
+  height: 0.55rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #2a2a2a;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.challenges__track-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #c79a00, var(--yellow));
+  transition: width 0.35s ease;
+}
+
+.challenges__cup {
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  color: #5c584e;
+  transition: color 0.25s ease, transform 0.25s ease;
+}
+
+.challenges__cup--lit {
+  color: var(--yellow);
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 0.45rem rgba(245, 196, 0, 0.35));
+}
+
+.challenges__list .challenges__meta {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+@media (min-width: 720px) {
+  .challenges__form {
+    grid-template-columns: 8rem minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .challenges__wide {
+    grid-column: 1 / -1;
+  }
+}
