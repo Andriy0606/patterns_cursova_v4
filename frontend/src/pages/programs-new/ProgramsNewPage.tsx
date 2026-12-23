@@ -4,7 +4,7 @@ import AppHeader from "../../components/app-header/AppHeader.tsx";
 import { apiErrorMessage } from "../../lib/api-error-message.ts";
 import "./programs-new.css";
 
-const PROGRAM_GROUPS = ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді"] as const;
+const PROGRAM_GROUPS = ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді", "Кардіо", "Йога"] as const;
 
 const WORKOUT_TYPES = [
   { value: "strength", label: "Силове" },

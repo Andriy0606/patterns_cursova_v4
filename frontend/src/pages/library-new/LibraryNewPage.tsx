@@ -5,7 +5,7 @@ import PhotoField from "../../components/photo-field/PhotoField.tsx";
 import { useSession } from "../../lib/session.tsx";
 import "./library-new.css";
 
-const PROGRAM_GROUPS = ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді"] as const;
+const PROGRAM_GROUPS = ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді", "Кардіо", "Йога"] as const;
 
 const WORKOUT_TYPES = [
   { value: "strength", label: "Силове" },

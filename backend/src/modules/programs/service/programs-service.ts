@@ -32,7 +32,7 @@ import type {
   UserProgramRow,
 } from "../repository/programs-repository.js";
 
-const PROGRAM_GROUPS = ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді"] as const;
+const PROGRAM_GROUPS = ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді", "Кардіо", "Йога"] as const;
 const WORKOUT_TYPES = ["strength", "cardio", "yoga"] as const;
 
 function assignmentFor(

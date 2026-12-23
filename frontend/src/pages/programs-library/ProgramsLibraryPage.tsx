@@ -23,6 +23,8 @@ const PROGRAM_GROUPS = [
   "Прес",
   "Спина",
   "Фул баді",
+  "Кардіо",
+  "Йога",
 ] as const;
 
 type ProgramGroup = (typeof PROGRAM_GROUPS)[number];

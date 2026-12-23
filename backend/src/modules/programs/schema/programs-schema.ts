@@ -122,7 +122,7 @@ export const individualProgramSchema = {
       name: { type: "string", minLength: 1 },
       group: {
         type: "string",
-        enum: ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді"],
+        enum: ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді", "Кардіо", "Йога"],
       },
       workouts: {
         type: "array",
@@ -175,7 +175,7 @@ const libraryProgramBody = {
     name: { type: "string", minLength: 1 },
     group: {
       type: "string",
-      enum: ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді"],
+      enum: ["Груди", "Руки", "Ноги", "Прес", "Спина", "Фул баді", "Кардіо", "Йога"],
     },
     image: { type: ["string", "null"] },
     workouts: {
@@ -241,7 +241,7 @@ export const updateLibraryProgramSchema = {
 
 export type LibraryProgramBody = {
   name: string;
-  group: "Груди" | "Руки" | "Ноги" | "Прес" | "Спина" | "Фул баді";
+  group: "Груди" | "Руки" | "Ноги" | "Прес" | "Спина" | "Фул баді" | "Кардіо" | "Йога";
   image: string | null;
   workouts: {
     day: number;
@@ -256,7 +256,7 @@ export type LibraryProgramBody = {
 
 export type IndividualProgramBody = {
   name: string;
-  group: "Груди" | "Руки" | "Ноги" | "Прес" | "Спина" | "Фул баді";
+  group: "Груди" | "Руки" | "Ноги" | "Прес" | "Спина" | "Фул баді" | "Кардіо" | "Йога";
   workouts: {
     day: number;
     weekday: number;
